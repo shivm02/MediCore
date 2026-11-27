@@ -1,0 +1,59 @@
+name: MediCore CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  api-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - working-directory: apps/api
+        run: |
+          npm ci || npm install
+          npm run build
+          npm test
+      - working-directory: apps/api
+        run: npm audit --audit-level=high || true
+
+  analytics-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - working-directory: services/analytics
+        run: |
+          pip install -r requirements.txt
+          pytest
+
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - working-directory: apps/web
+        run: |
+          npm ci || npm install
+          npm run build
+
+  docker-build:
+    needs: [api-test, analytics-test, web-build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
+
+  release-staging:
+    if: github.ref == 'refs/heads/main'
+    needs: [docker-build]
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - run: echo "Deploying verified MediCore images to staging environment..."

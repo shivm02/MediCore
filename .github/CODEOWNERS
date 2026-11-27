@@ -1,0 +1,5 @@
+# Require explicit security & schema review for clinical data and access control
+/apps/api/src/auth/ @security-reviewers
+/apps/api/src/authz/ @security-reviewers
+/apps/api/src/rbac/ @security-reviewers
+/db/migrations/ @database-reviewers @security-reviewers

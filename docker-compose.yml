@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+    networks: [backend]            # no published ports: DB stays private
+  redis:
+    image: redis:7-alpine
+    healthcheck: { test: ["CMD","redis-cli","ping"], interval: 5s, retries: 10 }
+    networks: [backend]
+  api:
+    build: ./apps/api
+    env_file: .env
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    ports: ["4000:4000"]
+    networks: [backend, frontend]
+  analytics:
+    build: ./services/analytics
+    env_file: .env
+    depends_on: { postgres: { condition: service_healthy } }
+    networks: [backend]
+  web:
+    build: ./apps/web
+    environment: { NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1 }
+    depends_on: [api]
+    ports: ["3000:3000"]
+    networks: [frontend]
+volumes: { pgdata: {} }
+networks: { backend: { internal: true }, frontend: {} }

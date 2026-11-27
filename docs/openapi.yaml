@@ -1,0 +1,37 @@
+openapi: 3.0.3
+info:
+  title: MediCore Hospital Operations API
+  version: 1.0.0
+  description: Synthetic hospital management API with RBAC, consent checks, scheduling, billing, analytics, and FHIR R4 export.
+servers:
+  - url: http://localhost:4000/api/v1
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate user and issue JWT pair
+      responses:
+        '200': { description: Authenticated }
+        '401': { description: Invalid credentials }
+  /patients:
+    get:
+      summary: List authorized patients (paginated)
+      responses:
+        '200': { description: Patient list }
+        '403': { description: Forbidden }
+  /appointments:
+    post:
+      summary: Book appointment with overlap prevention & idempotency
+      responses:
+        '201': { description: Appointment created }
+        '409': { description: Provider scheduling conflict }
+  /fhir/Patient/export:
+    post:
+      summary: Export synthetic patient record as FHIR R4 Patient resource
+      responses:
+        '200': { description: FHIR R4 Patient JSON }
+  /analytics/utilization:
+    post:
+      summary: Proxy to FastAPI appointment utilization analytics
+      responses:
+        '200': { description: Utilization metrics }
+        '503': { description: Analytics service unavailable }

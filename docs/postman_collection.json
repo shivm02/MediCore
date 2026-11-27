@@ -1,0 +1,45 @@
+{
+  "info": {
+    "name": "MediCore API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"admin@medicore.local\",\"password\":\"{{seedPassword}}\"}"
+        }
+      }
+    },
+    {
+      "name": "Export FHIR Patient",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/fhir/Patient/export",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    }
+  ]
+}
