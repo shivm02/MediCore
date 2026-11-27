@@ -6,7 +6,7 @@ export const PERMISSIONS = [
   'patient:read_own', 'patient:read', 'patient:register', 'patient:update_demographics',
   'appointment:read_own', 'appointment:read', 'appointment:manage',
   'encounter:read', 'encounter:write', 'diagnosis:write',
-  'prescription:read', 'prescription:write',
+  'prescription:read', 'prescription:write', 'prescription:administer',
   'lab:order', 'lab:read', 'lab:collect', 'lab:result_write',
   'billing:read_own', 'billing:read', 'billing:write',
   'consent:manage_own', 'consent:read',
